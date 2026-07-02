@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ArenaCast</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b0e14;
+        --panel: #141a24;
+        --accent: #4ade80;
+        --text: #e6edf3;
+        --muted: #8b98a5;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        display: flex;
+        min-height: 100vh;
+      }
+      #game {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 16px;
+      }
+      canvas {
+        background: radial-gradient(circle at center, #10151f 0%, #0b0e14 70%);
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        touch-action: none;
+      }
+      h1 { margin: 0; font-size: 20px; letter-spacing: 0.06em; }
+      .accent { color: var(--accent); }
+      #hud { font-size: 13px; color: var(--muted); text-align: center; }
+      #sidebar {
+        width: 300px;
+        background: var(--panel);
+        padding: 20px 18px;
+        border-left: 1px solid #1f2733;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .card { background: #0f141d; border: 1px solid #1f2733; border-radius: 10px; padding: 12px 14px; }
+      .card h2 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+      .odds-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; }
+      .odds-name { width: 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .odds-bar { flex: 1; height: 10px; background: #1f2733; border-radius: 6px; overflow: hidden; }
+      .odds-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #4ade80); }
+      .odds-pct { width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+      .stat { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; color: var(--muted); }
+      .stat b { color: var(--text); font-variant-numeric: tabular-nums; }
+      kbd { background: #1f2733; border-radius: 4px; padding: 1px 6px; font-size: 11px; }
+    </style>
+  </head>
+  <body>
+    <div id="game">
+      <h1>Arena<span class="accent">Cast</span></h1>
+      <canvas id="arena" width="640" height="640"></canvas>
+      <div id="hud">
+        Move <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows &nbsp;·&nbsp; Dash <kbd>Space</kbd>
+        &nbsp;·&nbsp; push opponents out of the ring
+      </div>
+    </div>
+    <aside id="sidebar">
+      <div class="card">
+        <h2>Live Odds</h2>
+        <div id="odds"></div>
+      </div>
+      <div class="card">
+        <h2>Netcode</h2>
+        <div class="stat"><span>Status</span><b id="s-status">connecting…</b></div>
+        <div class="stat"><span>Server tick</span><b id="s-tick">–</b></div>
+        <div class="stat"><span>Ping (est.)</span><b id="s-ping">–</b></div>
+        <div class="stat"><span>Pending inputs</span><b id="s-pending">0</b></div>
+        <div class="stat"><span>Reconciliations</span><b id="s-recon">0</b></div>
+      </div>
+    </aside>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
