@@ -41,9 +41,11 @@ func DefaultConfig() Config {
 		ArenaRadius:  500,
 		PlayerRadius: 20,
 
+		// Friction sets the terminal speed for held movement: MoveAccel/Friction
+		// (900/3) == MaxSpeed. Dash and collision impulses can exceed it briefly.
 		MaxSpeed:  300,
-		MoveAccel: 1500,
-		Friction:  2.5,
+		MoveAccel: 900,
+		Friction:  3.0,
 
 		DashImpulse:  350,
 		DashCooldown: 1.0,

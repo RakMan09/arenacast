@@ -124,16 +124,12 @@ func StepPlayer(p *Player, act Action, dt float64, cfg Config) {
 	}
 
 	// Movement acceleration. The move direction is clamped to unit length so a
-	// client cannot fabricate extra thrust.
+	// client cannot fabricate extra thrust. There is no hard speed cap: friction
+	// creates a natural terminal velocity (MoveAccel/Friction ~= MaxSpeed), while
+	// dash and collision impulses can briefly exceed it and then decay.
 	dir := act.Move.ClampLen(1)
 	if dir.LenSq() > 0 {
 		p.Vel = p.Vel.Add(dir.Scale(cfg.MoveAccel * dt))
-	}
-
-	// Cap the movement-driven speed. Dash and collision impulses may push the
-	// player above MaxSpeed; friction then bleeds it back down.
-	if p.Vel.Len() > cfg.MaxSpeed && dir.LenSq() > 0 {
-		p.Vel = p.Vel.ClampLen(math.Max(cfg.MaxSpeed, p.Vel.Len()))
 	}
 
 	// Dash: a one-shot impulse along the move direction (or current velocity if
