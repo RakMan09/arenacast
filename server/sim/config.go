@@ -24,7 +24,7 @@ type Config struct {
 	DashHitRange   float64 `json:"dashHitRange"`   // reach beyond the two radii
 	DashHitImpulse float64 `json:"dashHitImpulse"` // shove applied to a struck opponent
 
-	MaxHealth      float64 `json:"maxHealth"`      // starting health
+	MaxHealth       float64 `json:"maxHealth"`       // starting health
 	CollisionDamage float64 `json:"collisionDamage"` // damage per unit of collision impulse
 
 	SpawnRadius float64 `json:"spawnRadius"` // players spawn within this radius of center
@@ -56,6 +56,6 @@ func DefaultConfig() Config {
 		MaxHealth:       100,
 		CollisionDamage: 0.15,
 
-		SpawnRadius: 300,
+		SpawnRadius: 220,
 	}
 }

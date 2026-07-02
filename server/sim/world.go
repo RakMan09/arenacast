@@ -23,12 +23,12 @@ type Input struct {
 
 // Player is the authoritative state of one participant.
 type Player struct {
-	ID    string `json:"id"`
-	Name  string `json:"name,omitempty"`
-	Pos   Vec2   `json:"pos"`
-	Vel   Vec2   `json:"vel"`
+	ID     string  `json:"id"`
+	Name   string  `json:"name,omitempty"`
+	Pos    Vec2    `json:"pos"`
+	Vel    Vec2    `json:"vel"`
 	Health float64 `json:"health"`
-	Alive bool    `json:"alive"`
+	Alive  bool    `json:"alive"`
 
 	// DashCD is the remaining dash cooldown in seconds.
 	DashCD float64 `json:"dashCd"`

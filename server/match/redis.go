@@ -29,7 +29,7 @@ func NewRedisStore(ctx context.Context, addr, prefix string) (*RedisStore, error
 	return &RedisStore{rdb: rdb, prefix: prefix}, nil
 }
 
-func (s *RedisStore) queueKey() string      { return s.prefix + ":queue" }
+func (s *RedisStore) queueKey() string         { return s.prefix + ":queue" }
 func (s *RedisStore) roomKey(id string) string { return s.prefix + ":room:" + id }
 
 func (s *RedisStore) Enqueue(ctx context.Context, playerID string) error {

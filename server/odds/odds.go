@@ -13,10 +13,10 @@ import (
 
 // Features are the per-player advantage signals fed to the model.
 type Features struct {
-	Centrality   float64 `json:"centrality"`   // 1 at ring center, 0 at the edge
-	HealthFrac   float64 `json:"healthFrac"`   // remaining health as a fraction
+	Centrality    float64 `json:"centrality"`    // 1 at ring center, 0 at the edge
+	HealthFrac    float64 `json:"healthFrac"`    // remaining health as a fraction
 	InwardControl float64 `json:"inwardControl"` // >0 moving toward center, <0 toward edge
-	Alive        bool    `json:"alive"`
+	Alive         bool    `json:"alive"`
 }
 
 // Model weights each feature and applies a softmax temperature across players.

@@ -56,12 +56,12 @@ func finite(f float64) bool { return !math.IsNaN(f) && !math.IsInf(f, 0) }
 // connection may send per second. This blunts message-spam cheats and abusive
 // clients.
 type Limiter struct {
-	tokens   float64
-	burst    float64
-	rate     float64 // tokens added per second
-	last     time.Time
-	now      func() time.Time
-	dropped  uint64
+	tokens  float64
+	burst   float64
+	rate    float64 // tokens added per second
+	last    time.Time
+	now     func() time.Time
+	dropped uint64
 }
 
 // NewLimiter creates a limiter that refills `rate` tokens per second with a

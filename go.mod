@@ -1,4 +1,4 @@
-module arenacast/server
+module arenacast
 
 go 1.22
 

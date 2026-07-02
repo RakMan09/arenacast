@@ -78,7 +78,7 @@ type SnapshotMsg struct {
 
 // StatusMsg communicates matchmaking / lifecycle state to a client.
 type StatusMsg struct {
-	Type     string `json:"type"` // "status"
+	Type     string `json:"type"`  // "status"
 	State    string `json:"state"` // "queued" | "match_start" | "match_end"
 	RoomID   string `json:"roomId,omitempty"`
 	WinnerID string `json:"winnerId,omitempty"`

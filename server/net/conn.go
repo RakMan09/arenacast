@@ -43,8 +43,10 @@ type Conn struct {
 	done      chan struct{}
 	closeOnce sync.Once
 
-	rejected uint64
-	dropped  uint64
+	sanitizeLogged bool
+	rejected       uint64
+	sanitized      uint64
+	dropped        uint64
 }
 
 func newConn(id string, ws *websocket.Conn, mm *match.Matchmaker, cfg sim.Config, logger *log.Logger, spectator bool) *Conn {
@@ -140,8 +142,13 @@ func (c *Conn) handleInput(msg proto.InputMsg) {
 		return
 	}
 	c.lastSeq = msg.Seq
-	if res.Sanitized && c.logger != nil {
-		c.logger.Printf("conn %s sanitized input: %s", c.id, res.Reason)
+	if res.Sanitized {
+		atomic.AddUint64(&c.sanitized, 1)
+		// Log only the first offense per connection to avoid flooding logs.
+		if !c.sanitizeLogged && c.logger != nil {
+			c.sanitizeLogged = true
+			c.logger.Printf("conn %s sanitized input: %s (further such events suppressed)", c.id, res.Reason)
+		}
 	}
 	if room := c.mm.RoomFor(c.id); room != nil {
 		room.SubmitInput(c.id, msg.Seq, msg.ViewTick, res.Action)
@@ -181,9 +188,9 @@ func (c *Conn) close() {
 		close(c.done)
 		c.mm.Leave(c.id)
 		_ = c.ws.Close()
-		if c.logger != nil && (atomic.LoadUint64(&c.rejected) > 0) {
-			c.logger.Printf("conn %s closed: rejected=%d dropped=%d",
-				c.id, atomic.LoadUint64(&c.rejected), atomic.LoadUint64(&c.dropped))
+		if c.logger != nil && (atomic.LoadUint64(&c.rejected) > 0 || atomic.LoadUint64(&c.sanitized) > 0) {
+			c.logger.Printf("conn %s closed: rejected=%d sanitized=%d dropped=%d",
+				c.id, atomic.LoadUint64(&c.rejected), atomic.LoadUint64(&c.sanitized), atomic.LoadUint64(&c.dropped))
 		}
 	})
 }
