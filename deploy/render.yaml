@@ -1,0 +1,22 @@
+# Render.com blueprint for the live ArenaCast backend demo.
+# In Render: New > Blueprint, point at this repo. WebSockets are supported.
+services:
+  - type: web
+    name: arenacast-demo
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: ADDR
+        value: ":8080"
+      - key: MIN_PLAYERS
+        value: "2"
+      - key: MAX_PLAYERS
+        value: "6"
+      - key: QUICK_START_MS
+        value: "1500"
+      - key: DEMO_BOTS
+        value: "8"
+      - key: DEMO_CHEATERS
+        value: "2"

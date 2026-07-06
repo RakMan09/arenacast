@@ -1,0 +1,19 @@
+{
+  "name": "ArenaCast",
+  "image": "mcr.microsoft.com/devcontainers/go:1.22",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
+  },
+  "forwardPorts": [8080, 5173, 5174],
+  "portsAttributes": {
+    "8080": { "label": "game server" },
+    "5173": { "label": "client (Vite)" },
+    "5174": { "label": "spectator (Vite)" }
+  },
+  "postCreateCommand": "go build ./... && npm --prefix client install && npm --prefix spectator install && npm --prefix web install",
+  "customizations": {
+    "vscode": {
+      "extensions": ["golang.go", "dbaeumer.vscode-eslint"]
+    }
+  }
+}

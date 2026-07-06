@@ -1,0 +1,39 @@
+# Fly.io config for the live ArenaCast backend demo.
+#
+# Deploy (from repo root):
+#   fly launch --copy-config --config deploy/fly.toml --no-deploy   # first time; set an app name
+#   fly deploy --config deploy/fly.toml
+#
+# This runs the full server (WebSocket game + spectator + client) with built-in
+# demo bots so the site is always live. WebSockets are supported natively.
+
+app = "arenacast-demo" # change to a unique app name
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  ADDR = ":8080"
+  MIN_PLAYERS = "2"
+  MAX_PLAYERS = "6"
+  QUICK_START_MS = "1500"
+  DEMO_BOTS = "8"
+  DEMO_CHEATERS = "2"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Keep a machine running so the always-live demo bots keep matches going.
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "connections"
+    hard_limit = 1000
+    soft_limit = 800
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
