@@ -10,6 +10,17 @@ authoritative tick loop, client-side prediction + reconciliation, entity
 interpolation, lag compensation, matchmaking, server-authoritative anti-cheat,
 and a calibrated live odds model.
 
+## Live demo
+
+A zero-backend, playable demo runs on GitHub Pages: **https://rakman09.github.io/arenacast/**
+
+It compiles the **real Go simulation and odds engine to WebAssembly** and runs
+them entirely in the browser — the same code the automated tests cover — so it is
+a genuine demonstration, not a mock. Play sumo against bots (or spectate), and
+watch the live win-probability board and the running odds calibration (Brier
+score) update in real time. See [`web/`](web) and
+[`cmd/arenacast-wasm`](cmd/arenacast-wasm).
+
 ```mermaid
 flowchart TD
   C1["Browser client - prediction"] -->|inputs| GS["Game server - authoritative 60Hz tick"]
@@ -38,9 +49,14 @@ server/
   odds/        win-probability model + calibration (Brier / log-loss)
   proto/       shared wire message types + Client interface
   main.go      wires everything together
+  ai/          shared bot decision logic (used by bots + the WASM demo)
+  demo/        in-process engine driving bot/human matches (WASM demo backend)
 bots/          headless load bots + cheating bot
 client/        TS + Canvas: prediction, reconciliation, interpolation
 spectator/     React sportsbook: live odds + match stats
+cmd/arenacast-wasm/  Go->WebAssembly entrypoint for the browser demo
+web/           static GitHub Pages demo (loads the WASM engine)
+.github/workflows/pages.yml  builds WASM + web bundle and deploys to Pages
 docker-compose.yml, Dockerfile, Makefile
 ```
 
@@ -65,6 +81,21 @@ go run ./bots --players 500 --cheaters 5
 Open two browser tabs on http://localhost:5173 (matches need >= 2 players) and
 the sportsbook on http://localhost:5174. Or just run the bots and watch the
 spectator panel.
+
+### Browser demo locally (no server)
+
+```bash
+# Build the WASM engine + runtime into the demo's public dir, then serve it.
+GOOS=js GOARCH=wasm go build -o web/public/arenacast.wasm ./cmd/arenacast-wasm
+cp "$(go env GOROOT)/misc/wasm/wasm_exec.js" web/public/   # or lib/wasm on Go >= 1.24
+npm --prefix web install && npm --prefix web run dev
+```
+
+Deployment to GitHub Pages is automated by
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) on pushes to `main`.
+One-time setup: in the repo **Settings > Pages**, set **Source** to **GitHub
+Actions**. The Vite base path defaults to `/arenacast/` (override with
+`BASE_PATH` if your repo has a different name).
 
 ### With Redis + Docker
 
