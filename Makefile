@@ -32,6 +32,9 @@ wasm: ## Build the WebAssembly demo engine into web/public
 demo: wasm ## Build the WASM engine and run the GitHub Pages demo locally
 	cd web && npm install && npm run dev
 
+gif: ## Render a real match to docs/demo.gif from the actual engine
+	go run ./cmd/arenacast-gif -out docs/demo.gif
+
 build: ## Build all Go binaries and the web bundles
 	go build ./...
 	cd client && npm install && npm run build
