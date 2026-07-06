@@ -10,6 +10,14 @@ dist/
 *.local
 .vite/
 
+# tsc-emitted artifacts (sources are .ts/.tsx; vite does the transpile)
+client/src/*.js
+spectator/src/*.js
+web/src/*.js
+
 # Editor / OS
 .DS_Store
 *.log
+
+# built WASM demo binary (produced by CI / local build)
+web/public/arenacast.wasm

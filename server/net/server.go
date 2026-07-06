@@ -41,9 +41,16 @@ func NewServer(mm *match.Matchmaker, cfg sim.Config, logger *log.Logger) *Server
 	}
 }
 
-// Handler returns the configured HTTP mux. If staticDir is non-empty it is served
-// at the root so the built client can be hosted by the game server directly.
-func (s *Server) Handler(staticDir string) http.Handler {
+// Static describes optional built web bundles to serve alongside the API so one
+// server process can host the whole demo.
+type Static struct {
+	Client    string // served at "/"
+	Spectator string // served at "/spectator/"
+}
+
+// Handler returns the configured HTTP mux. Any non-empty Static dirs are served
+// so the built client/spectator can be hosted by the game server directly.
+func (s *Server) Handler(static Static) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/ws", s.handleWS(false))
 	mux.HandleFunc("/spectate", s.handleWS(true))
@@ -52,8 +59,13 @@ func (s *Server) Handler(staticDir string) http.Handler {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("ok"))
 	})
-	if staticDir != "" {
-		mux.Handle("/", http.FileServer(http.Dir(staticDir)))
+	// More specific patterns win in ServeMux regardless of registration order,
+	// so "/spectator/" takes precedence over the "/" catch-all.
+	if static.Spectator != "" {
+		mux.Handle("/spectator/", http.StripPrefix("/spectator/", http.FileServer(http.Dir(static.Spectator))))
+	}
+	if static.Client != "" {
+		mux.Handle("/", http.FileServer(http.Dir(static.Client)))
 	}
 	return mux
 }

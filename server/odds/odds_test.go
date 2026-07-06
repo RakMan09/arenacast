@@ -5,6 +5,7 @@ import (
 	"math/rand"
 	"testing"
 
+	"arenacast/server/ai"
 	"arenacast/server/sim"
 )
 
@@ -106,7 +107,7 @@ func simulateMatch(seed int64, nPlayers int, model Model) []Sample {
 			if p == nil || !p.Alive {
 				continue
 			}
-			inputs[id] = sim.Input{PlayerID: id, Seq: seq, Action: policy(w, id, rng)}
+			inputs[id] = sim.Input{PlayerID: id, Seq: seq, Action: ai.Policy(w, id, rng)}
 		}
 		w.Step(inputs)
 		rec.Record(model.WinProb(w))
@@ -120,41 +121,6 @@ func simulateMatch(seed int64, nPlayers int, model Model) []Sample {
 		winner = leader(w)
 	}
 	return rec.Finalize(winner)
-}
-
-// policy: retreat to center when near the edge, otherwise chase and dash the
-// nearest opponent.
-func policy(w *sim.World, id string, rng *rand.Rand) sim.Action {
-	cfg := w.Cfg
-	me := w.Player(id)
-	if me.Pos.Len() > cfg.ArenaRadius*0.55 {
-		dir := me.Pos.Scale(-1).Norm()
-		return sim.Action{Move: jitter(dir, rng, 0.15)}
-	}
-	var target *sim.Player
-	best := math.MaxFloat64
-	for _, p := range w.Players() {
-		if p.ID == id || !p.Alive {
-			continue
-		}
-		if d := p.Pos.Dist(me.Pos); d < best {
-			best = d
-			target = p
-		}
-	}
-	if target == nil {
-		return sim.Action{Move: jitter(sim.Vec2{X: 1}, rng, 1)}
-	}
-	dir := target.Pos.Sub(me.Pos).Norm()
-	dash := best < cfg.PlayerRadius*4 && me.DashCD <= 0 && rng.Float64() < 0.3
-	return sim.Action{Move: jitter(dir, rng, 0.2), Dash: dash}
-}
-
-func jitter(v sim.Vec2, rng *rand.Rand, amt float64) sim.Vec2 {
-	return sim.Vec2{
-		X: v.X + (rng.Float64()*2-1)*amt,
-		Y: v.Y + (rng.Float64()*2-1)*amt,
-	}.ClampLen(1)
 }
 
 func leader(w *sim.World) string {

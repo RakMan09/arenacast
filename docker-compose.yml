@@ -28,7 +28,11 @@ services:
       MAX_PLAYERS: "4"
       QUICK_START_MS: "1500"
       REDIS_ADDR: "redis:6379"
-      # Serve the built client from the server if present (see Dockerfile).
-      STATIC_DIR: "/app/client"
+      # Built client + spectator are served by the server (see Dockerfile).
+      CLIENT_DIR: "/app/client"
+      SPECTATOR_DIR: "/app/spectator"
+      # Built-in bots keep matches always-live for the demo.
+      DEMO_BOTS: "6"
+      DEMO_CHEATERS: "1"
     ports:
       - "8080:8080"

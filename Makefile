@@ -24,10 +24,23 @@ race: ## Run Go tests with the race detector
 vet: ## Run go vet
 	go vet ./...
 
+wasm: ## Build the WebAssembly demo engine into web/public
+	GOOS=js GOARCH=wasm go build -o web/public/arenacast.wasm ./cmd/arenacast-wasm
+	cp "$$(go env GOROOT)/misc/wasm/wasm_exec.js" web/public/wasm_exec.js 2>/dev/null || \
+		cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" web/public/wasm_exec.js
+
+demo: wasm ## Build the WASM engine and run the GitHub Pages demo locally
+	cd web && npm install && npm run dev
+
+gif: ## Render a real match to docs/demo.gif from the actual engine
+	go run ./cmd/arenacast-gif -out docs/demo.gif
+
 build: ## Build all Go binaries and the web bundles
 	go build ./...
 	cd client && npm install && npm run build
 	cd spectator && npm install && npm run build
+	$(MAKE) wasm
+	cd web && npm install && npm run build
 
 tidy: ## Tidy go modules
 	go mod tidy
